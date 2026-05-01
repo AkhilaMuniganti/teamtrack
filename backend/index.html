@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>TeamTrack App</title>
+  <style>
+    body {
+      font-family: Arial;
+      background: #f4f6f8;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    .box {
+      background: white;
+      padding: 15px;
+      margin: 15px auto;
+      width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    input {
+      width: 90%;
+      padding: 8px;
+      margin: 5px 0;
+    }
+    button {
+      padding: 8px 12px;
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+      margin-top: 5px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🚀 TeamTrack (Full-Stack)</h1>
+
+<div class="box">
+  <h3>🔐 Login</h3>
+  <input id="email" placeholder="Email"><br>
+  <input id="password" placeholder="Password"><br>
+  <button onclick="login()">Login</button>
+</div>
+
+<div class="box">
+  <h3>📁 Create Project</h3>
+  <input id="pname" placeholder="Project Name"><br>
+  <button onclick="createProject()">Create Project</button>
+</div>
+
+<div class="box">
+  <h3>📝 Create Task</h3>
+  <input id="title" placeholder="Task Title"><br>
+  <button onclick="createTask()">Create Task</button>
+</div>
+
+<div class="box">
+  <h3>📋 Tasks</h3>
+  <button onclick="getTasks()">Load Tasks</button>
+  <ul id="tasks"></ul>
+</div>
+
+<script>
+let token = "";
+
+// 🔐 LOGIN
+async function login() {
+  try {
+    const res = await fetch("http://localhost:5000/api/auth/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+      })
+    });
+
+    const data = await res.json();
+
+    if (!data.token) {
+      alert("Login failed ❌");
+      return;
+    }
+
+    token = data.token;
+    alert("Login successful ✅");
+
+  } catch (err) {
+    alert("Error during login ❌");
+  }
+}
+
+// 📁 CREATE PROJECT
+async function createProject() {
+  if (!token) return alert("Please login first ❗");
+
+  await fetch("http://localhost:5000/api/projects", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({
+      name: document.getElementById("pname").value,
+      description: "Created from frontend"
+    })
+  });
+
+  alert("Project created ✅");
+}
+
+// 📝 CREATE TASK
+async function createTask() {
+  if (!token) return alert("Please login first ❗");
+
+  await fetch("http://localhost:5000/api/tasks", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": "Bearer " + token
+    },
+    body: JSON.stringify({
+      title: document.getElementById("title").value,
+      description: "Frontend task",
+      assignedTo: "Akhila",
+      createdBy: "Admin"
+    })
+  });
+
+  alert("Task created ✅");
+}
+
+// 📋 GET TASKS
+async function getTasks() {
+  if (!token) return alert("Please login first ❗");
+
+  const res = await fetch("http://localhost:5000/api/tasks", {
+    headers: { "Authorization": "Bearer " + token }
+  });
+
+  const data = await res.json();
+
+  document.getElementById("tasks").innerHTML =
+    data.map(t =>
+      `<li>${t.title} - ${t.completed ? "✅ Done" : "❌ Pending"}</li>`
+    ).join("");
+}
+</script>
+
+</body>
+</html>
